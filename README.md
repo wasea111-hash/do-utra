@@ -1,5 +1,5 @@
-# Без утра
+# До утра
 
-Браузерная игра. Играть: https://wasea111-hash.github.io/bez-utra/
+Браузерная игра. Играть: https://wasea111-hash.github.io/do-utra/
 
 Нужны компьютер, клавиатура и мышь.
