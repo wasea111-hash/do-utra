@@ -4907,7 +4907,7 @@ Object.assign(RULES,{
  guard:{h:'grom',n:'Живой щит',t:['Если пёс закрыл собой, урона нет совсем','Погибший пёс взрывается тушью','Погибший пёс возвращается через 6 секунд']}});
 const TALT={edge:['Удары сильнее','Удары чаще','Удары ещё сильнее и ещё чаще'],marta:{magnet:[,,'Разбитое зеркало собирает весь опыт на экране'],spite:[,'Волна бьёт вдвое сильнее']},grom:{magnet:[,,'Команда «фас» собирает весь опыт на экране'],spite:[,'Волна бьёт вдвое сильнее']}};
 RULES.edge.t=TALT.edge;RULES.spite.n='Не трогай меня';
-const ruleText=(k,r)=>{const a=(TALT[G.cls]&&TALT[G.cls][k])||(TALT[G.who]&&TALT[G.who][k]);return a&&a[r]||RULES[k].t[r]};
+const ruleText=(k,r)=>{const a=(TALT[G.cls]&&TALT[G.cls][k])||(TALT[G.who]&&TALT[G.who][k]);const t=RULES[k].t;return a&&a[r]||t[Math.min(r,t.length-1)]};
 const allXp=()=>{const h=G.h;for(const g of G.gems)if(Math.abs(g.x-h.x)<VIEW.w/2&&Math.abs(g.y-h.y)<VIEW.hh/SY/2)g.g=1};
 // ---- Марта: осколки и зеркала
 const mirMax=()=>3+[0,1,1,3][R_('hall')],mirLife=()=>(R_('hall')>1?20:10)*(G.cls==='ray'?1.6:1),glassR=()=>R_('pierce')>1?10.5:8;
@@ -5056,7 +5056,7 @@ const ck=(w=WHO)=>Object.keys(CLASSES).filter(k=>CLASSES[k].h===w),TRAINS={kir:{
  roll:{n:'Перетасовка',t:['Раз за ночь можно сменить карточки правил','Два раза за ночь','Три раза за ночь']}}};
 {const K=TRAINS.kir;TRAINS.marta={hard:K.hard,first:{...K.first,n:'Первый взгляд'},step:{n:'Лёгкий шаг',t:['Марта бегает немного быстрее',K.step.t[1],K.step.t[2]]},life:K.life,ward:{n:'Чужой удар',t:['Удары вместо тебя принимают чаще','Ещё чаще','Принятый удар разлетается осколками и ранит всех вокруг']},roll:K.roll};
  TRAINS.grom={hard:K.hard,first:{...K.first,n:'Первый след'},step:{n:'Лёгкий шаг',t:['Гром бегает немного быстрее',K.step.t[1],K.step.t[2]]},life:K.life,ward:{n:'Толстая шкура',t:['Удар чаще проходит мимо здоровья','Ещё чаще','Удар, что прошёл мимо, ранит всех вокруг']},roll:K.roll}}
-const tk=(w=WHO)=>Object.keys(TRAINS[w]||{}),COST=[40,90,170],NEED=4;
+const tk=(w=WHO)=>Object.keys(TRAINS[w]||{}),COST=[60,250,800],NEED=4;
 const SKEY='bez-utra-2',SAVE=(()=>{let s={};try{s=JSON.parse(localStorage.getItem(SKEY)||localStorage.getItem('bez-utra'))||{}}catch(e){}const o={},q=s.night||{},i=v=>clamp(v|0,0,4);for(const w in TRAINS){const k=s[w]||{},tr={};for(const n of tk(w))tr[n]=clamp((k.tr&&k.tr[n])|0,0,3);o[w]={sp:Math.max(0,k.sp|0),tr,cls:ck(w).includes(k.cls)?k.cls:'',nights:k.nights|0}}o.kir.free=s.kir&&s.kir.free?1:0;o.night={open:i(q.open),cur:i(q.cur),all:q.all?1:0};
  // новое в версии 9: общий кошель искр и всё, что вокруг ночи. Старое сохранение читается, искры трёх героев складываются
  const m=s.m||{},ob=v=>v&&typeof v==='object'?v:{},n0=v=>Math.max(0,+v||0),st=ob(m.st),se=ob(m.set),pc=(v,d)=>v===undefined?d:clamp(+v||0,0,100);
@@ -5070,7 +5070,7 @@ const price=k=>COST[sv().tr[k]],canBuy=k=>sv().tr[k]<3&&sv().sp>=price(k);
 function train(k){if(!canBuy(k))return false;sv().sp-=price(k);sv().tr[k]++;store();return true}
 // для проверок: TR=0..3 всем и выбор класса вместе с героем
 const trainAll=n=>{for(const w in TRAINS)for(const k of tk(w))SAVE[w].tr[k]=n},setCls=c=>{SAVE.kir.free=1;WHO=CLASSES[c].h;SAVE[WHO].cls=c};
-const sparks=()=>Math.round((Math.floor((G.t+(G.again?HOUR:0))/10)+(G.done+(G.again?1:0))*25+Math.floor(G.kills/150)+(G.win?100:0))*N_().sp*(RL('coin')?1.5:1)+G.eld*3*(RL('coin')?1.5:1));
+const sparks=()=>Math.round((Math.floor((G.t+(G.again?HOUR:0))/10)+(G.done+(G.again?1:0))*25+Math.floor(G.kills/400)+(G.win?100:0))*N_().sp*(RL('coin')?1.5:1)+G.eld*2*(RL('coin')?1.5:1));
 function bank(){nightWon();const S=TRAINS[G.who]&&SAVE[G.who];if(!S)return 0;if(G.paid===undefined){G.paid=sparks();S.sp+=G.paid;S.nights++;metaBank();store()}return G.paid}
 const TR=k=>(G.tr&&G.tr[k])||0;
 Object.assign(RULES,{
@@ -5122,10 +5122,10 @@ function kirStep(dt){G.boost=Math.max(0,G.boost-dt);if(G.h.dead)return;if(G.cls=
 // Ночи: каждый рассвет открывает следующую. У каждой новый закон, законы прошлых ночей остаются
 const NIGHTS=[
  {n:'Обычная ночь',s:'Дожить до рассвета',hp:1,d:1,c:1,b:1,sp:1,dk:0},
- {n:'Слепые фонари',s:'Половина фонарей не горит, в темноте тени быстрее. Рывок у погасшего фонаря зажигает его',hp:1.6,d:1.3,c:1.08,b:1.25,sp:1.5,dk:.22},
- {n:'Старшие тени',s:'Старшая тень гонит толпу бегом. Убей её, и все вокруг неё замрут',hp:2.2,d:1.6,c:1.14,b:1.5,sp:2,dk:.38},
- {n:'Красное эхо',s:'По твоему следу бежит враг. Не возвращайся назад или разбей его рывком',hp:2.9,d:1.9,c:1.18,b:1.75,sp:2.5,dk:.52},
- {n:'Без утра',s:'В 05:00 часы пойдут назад. Последний час придётся пережить дважды',hp:3.6,d:2.2,c:1.22,b:2,sp:3,dk:.68}];
+ {n:'Слепые фонари',s:'Половина фонарей не горит, в темноте тени быстрее. Рывок у погасшего фонаря зажигает его',hp:1.6,d:1.3,c:1.08,b:1.25,sp:1.3,dk:.22},
+ {n:'Старшие тени',s:'Старшая тень гонит толпу бегом. Убей её, и все вокруг неё замрут',hp:2.2,d:1.6,c:1.14,b:1.5,sp:1.6,dk:.38},
+ {n:'Красное эхо',s:'По твоему следу бежит враг. Не возвращайся назад или разбей его рывком',hp:2.9,d:1.9,c:1.18,b:1.75,sp:2,dk:.52},
+ {n:'Без утра',s:'В 05:00 часы пойдут назад. Последний час придётся пережить дважды',hp:3.6,d:2.2,c:1.22,b:2,sp:2.4,dk:.68}];
 const NW=['первая','вторая','третья','четвёртая','пятая'],NLAST=NIGHTS.length-1;
 KINDS.elder={i:1,hp:160,v:2.3,d:12,r:.4,xp:16,s:1.62};
 const nightMax=()=>SAVE.kir.free?NLAST:SAVE.night.open,N_=()=>NIGHTS[G.night||0];
@@ -5401,9 +5401,9 @@ const CHAL=[];{const add=(k,n,t,r,f)=>CHAL.push({k,n,t,r,f}),W=n=>()=>G.win&&G.n
  for(const c in CLASSES)add('w_'+c,CLASSES[c].n,'Дожить до рассвета этим классом',150,()=>G.win&&G.cls===c);
  add('solo','Сам по себе','Рассвет героем без класса',100,()=>G.win&&!G.cls);add('all3','Трое на площади','Рассвет каждым из трёх героев',200,()=>['kir','marta','grom'].every(w=>M_().win[w]));
  add('n2','Слепые фонари','Рассвет второй ночи',100,W(1));add('n3','Старшие тени','Рассвет третьей ночи',150,W(2));add('n4','Красное эхо','Рассвет четвёртой ночи',200,W(3));add('n5','Без утра','Рассвет пятой ночи',300,W(4));
- add('f1','Первое слияние','Собрать любое слияние',60,()=>eCount()>0);add('f3','Полный набор','Три слияния за одну ночь',150,()=>eCount()>2);add('f6','Алхимик ночи','Открыть все шесть слияний в журнале',250,()=>Object.keys(PAIR).every(k=>M_().fus[PAIR[k][0]]));
- add('clean','Ни царапины','Час без единой раны, начиная с 02:00',150,()=>G.clean>0);add('chief','Палач палачей','Убить четырёх палачей за ночь',120,()=>G.nt.nc>3);add('fire','Хранитель огня','Спасти четыре огня за ночь',120,()=>G.nt.nf>3);
- add('k50','Прорва','50 000 теней за одну ночь',150,()=>G.kills>=5e4);add('k500','Полмиллиона','500 000 теней за всё время',300,()=>M_().st.kills+(G.paid===undefined?G.kills:0)>=5e5);add('lvl','Шестидесятый','Дойти до 60 уровня',150,()=>G.lvl>=60);
+ add('f1','Первое слияние','Собрать любое слияние',40,()=>eCount()>0);add('f3','Полный набор','Три слияния за одну ночь',80,()=>eCount()>2);add('f6','Алхимик ночи','Открыть все шесть слияний в журнале',250,()=>Object.keys(PAIR).every(k=>M_().fus[PAIR[k][0]]));
+ add('clean','Ни царапины','Час без единой раны, начиная с 02:00',150,()=>G.clean>0);add('chief','Палач палачей','Убить четырёх палачей за ночь',60,()=>G.nt.nc>3);add('fire','Хранитель огня','Спасти четыре огня за ночь',60,()=>G.nt.nf>3);
+ add('k50','Прорва','50 000 теней за одну ночь',80,()=>G.kills>=5e4);add('k500','Полмиллиона','500 000 теней за всё время',300,()=>M_().st.kills+(G.paid===undefined?G.kills:0)>=5e5);add('lvl','Шестидесятый','Дойти до 60 уровня',80,()=>G.lvl>=60);
  add('edge','На волоске','Встретить рассвет, когда здоровья меньше 25',100,()=>G.win&&G.h.hp<25);add('two','С грузом','Рассвет с двумя реликвиями',150,()=>G.win&&G.rel.length>1);add('path','Своя дорога','Рассвет на любом пути класса',150,()=>G.win&&G.sub>0)}
 function chalStep(){const m=M_();for(const c of CHAL)if(!m.ch[c.k]&&c.f()){m.ch[c.k]=1;m.sp+=c.r;G.chn_.push(c);store();if(!G.over)say(c.n,'испытание пройдено, +'+c.r+' искр')}}
 function metaStart(){G.sub=subOf(G.cls);G.rel=eqRel();G.dmg={};G.chn_=[];G.clean=0;G.hurtH=0;G.hH=0;G.ct=1;G.by='';G.tkt=0;G.bk20=0;G.traps=[];G.wo=[];G.blk=0;G.calm=0;G.drp=10;G.tosT=4;if(RL('seal')){const h=G.h;h.max=h.hp=Math.round(h.max*.7)}ultStart()}
